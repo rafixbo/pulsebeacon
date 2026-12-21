@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Lint and test
+        run: |
+          npm run lint
+          npm test
+      - name: Build release tarball and checksums
+        run: |
+          VERSION="${GITHUB_REF_NAME}"
+          mkdir -p dist
+          tar --exclude=.git --exclude=data --exclude=node_modules \
+            -czf "dist/pulsebeacon-${VERSION}.tar.gz" \
+            package.json README.md LICENSE CHANGELOG.md Dockerfile docker-compose.yml \
+            src public bin docs scripts
+          cd dist && sha256sum "pulsebeacon-${VERSION}.tar.gz" > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/pulsebeacon-*.tar.gz
+            dist/SHA256SUMS.txt
+          generate_release_notes: true
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push container image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+            ghcr.io/${{ github.repository }}:latest

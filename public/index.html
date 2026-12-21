@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PulseBeacon — Self-hosted uptime monitoring &amp; status pages</title>
+<meta name="description" content="PulseBeacon is a self-hosted uptime monitor with public status pages, incidents, maintenance windows, SLO analytics, heartbeat checks, roles, and a REST API — in one zero-dependency container.">
+<meta name="theme-color" content="#6558e8">
+<meta property="og:title" content="PulseBeacon — Self-hosted uptime monitoring &amp; status pages">
+<meta property="og:description" content="HTTP, TCP, DNS, TLS and heartbeat monitors, incidents, maintenance, SLO error budgets, and beautiful public status pages. No monitor caps, no seats, your data stays on your server.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<div id="toast-root" aria-live="assertive"></div>
+<noscript><p style="padding:2rem;font-family:system-ui">PulseBeacon needs JavaScript for the dashboard. The REST API and public status JSON still work without it.</p></noscript>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

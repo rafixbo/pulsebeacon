@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Lint
+        run: npm run lint
+      - name: Test
+        run: npm test
+
+  docker:
+    name: Docker build and smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t pulsebeacon:ci .
+      - name: Smoke test the container
+        run: |
+          docker run -d --name pulsebeacon-ci -p 3001:3001 pulsebeacon:ci
+          for i in $(seq 1 30); do
+            if curl -fs http://127.0.0.1:3001/api/health; then echo; break; fi
+            sleep 1
+          done
+          curl -fs http://127.0.0.1:3001/api/health | grep -q pulsebeacon
+          curl -fs http://127.0.0.1:3001/ | grep -q PulseBeacon
+          docker rm -f pulsebeacon-ci

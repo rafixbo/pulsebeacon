@@ -1,0 +1,18 @@
+services:
+  pulsebeacon:
+    image: ghcr.io/rafixbo/pulsebeacon:latest
+    # Or build locally instead: build: .
+    container_name: pulsebeacon
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    volumes:
+      - pulsebeacon-data:/data
+    environment:
+      # Set to 1 only if you intentionally monitor private/LAN targets.
+      ALLOW_PRIVATE_TARGETS: "0"
+      # Set to 1 to allow open registration (new users get the viewer role).
+      ALLOW_REGISTRATION: "0"
+
+volumes:
+  pulsebeacon-data:
